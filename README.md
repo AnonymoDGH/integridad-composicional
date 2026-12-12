@@ -1,42 +1,44 @@
 # integridad-composicional
 
-**Una skill para agentes de código que evita que una pieza bien hecha se degrade al integrarla en el todo.**
+**A skill for coding agents that keeps a well-built part from degrading when you integrate it into the whole.**
 
-Compatible con Claude Code, OpenCode y cualquier agente que soporte el estándar `SKILL.md` (Agent Skills).
+Compatible with Claude Code, OpenCode, and any agent that supports the `SKILL.md` standard (Agent Skills).
+
+> Language: **English** · [Español](README.es.md)
 
 ---
 
-## El problema: PDI
+## The problem: PDI
 
-Pides una función y sale perfecta. La metes en la clase y falla. Pides tres investigaciones impecables, las juntas en un informe y se pierden citas. Modelas una puerta detallada y al colocarla en el edificio flota o atraviesa la pared.
+You ask for a function and it comes out perfect. You put it inside the class and it breaks. You commission three flawless research pieces, join them into one report, and citations disappear. You model a detailed door and, once placed in the building, it floats or clips through the wall.
 
-Eso es la **PDI — pérdida de detalle por integración** (*integration-induced detail loss*): la parte, evaluada sola, supera el umbral de calidad; integrada en un conjunto baja de él por defectos **relacionales** medibles. No es que la parte esté mal hecha: es el delta negativo que causa integrarla.
+That is **PDI — integration-induced detail loss**: the part, evaluated on its own, clears the quality bar; integrated into a whole, it drops below it because of measurable **relational** defects. It is not that the part is badly made: it is the negative delta caused by integrating it.
 
-No es una impresión. Aparece de forma reproducible en benchmarks:
+This is not a hunch. It shows up reproducibly in benchmarks:
 
-- En código, el mismo problema resuelto como método suelto vs. dentro de una clase (ClassEval: 67.5 → 38 en GPT-4-Turbo).
-- En lenguaje, subpreguntas correctas con composición fallida (*compositionality gap*, Press et al.).
-- Con más restricciones, cae el seguimiento de instrucciones (FollowBench: 84.7 → 61.9).
-- En contexto largo, *lost in the middle* / *context rot*.
+- In code, the same problem solved as a standalone method vs. inside a class (ClassEval: 67.5 → 38 on GPT-4-Turbo).
+- In language, correct sub-questions with failed composition (*compositionality gap*, Press et al.).
+- With more constraints, instruction following drops (FollowBench: 84.7 → 61.9).
+- In long context, *lost in the middle* / *context rot*.
 
-Los nombres académicos varían; el fenómeno es el mismo: **cada paso puede estar bien y el conjunto salir mal**.
+The academic names vary; the phenomenon is the same: **every step can be right and the whole can still come out wrong**.
 
-## Qué hace la skill
+## What the skill does
 
-Regla de oro:
+Golden rule:
 
-> Construye la parte como artefacto propio con su presupuesto; intégrala mediante un contrato explícito; verifica la integración por separado. Corrige siempre en la capa de integración —nunca rebajes la pieza para que el todo "pase".
+> Build the part as its own artifact with its own budget; integrate it through an explicit contract; verify the integration separately. Always fix the integration layer — never shrink the part so the whole "passes".
 
-Flujo en 6 pasos:
+Six-step flow:
 
-1. **Contrato antes de producir**: interfaces, invariantes, umbrales y criterios de aceptación.
-2. **Parte como artefacto independiente**, verificada aislada (subagentes en paralelo si son independientes).
-3. **Métricas A** de la pieza sola: tests, citas, cobertura, tris…
-4. **Integración con contrato de unión**: adaptadores, tokens, anclajes, esquema, fuente única de verdad.
-5. **Métricas B** de la pieza integrada: sin regresión + check relacional del todo.
-6. **Si falla, se arregla la integración**, no se recorta la pieza.
+1. **Contract before producing**: interfaces, invariants, thresholds, and acceptance criteria.
+2. **Part as an independent artifact**, verified in isolation (parallel subagents when independent).
+3. **Metrics A** for the standalone part: tests, citations, coverage, tris…
+4. **Integration through a join contract**: adapters, tokens, anchors, schema, single source of truth.
+5. **Metrics B** for the integrated part: no regression + whole-level relational check.
+6. **If it fails, fix the integration**, not the part.
 
-Incluye `scripts/ab_check.py`, que compara los dos JSON de métricas y devuelve PASS o FAIL:
+It ships `scripts/ab_check.py`, which compares the two metrics JSON files and returns PASS or FAIL:
 
 ```bash
 python scripts/ab_check.py examples/metrics_solo.json examples/metrics_integrado.json
@@ -50,18 +52,18 @@ PDI NO
 RESULTADO PASS
 ```
 
-## Contenido
+## Contents
 
 ```
 integridad-composicional/
-├── SKILL.md                  # la skill (se carga sola en el agente)
+├── SKILL.md                  # the skill (agents load it automatically)
 ├── references/
 │   ├── codigo.md
 │   ├── investigacion.md
-│   ├── entregables.md        # documentos, UI y datos
+│   ├── entregables.md        # documents, UI and data
 │   └── modelado-3d.md
 ├── scripts/
-│   └── ab_check.py           # comparador A/B de métricas
+│   └── ab_check.py           # A/B metrics comparator
 ├── evals/
 │   ├── metodo-en-clase/
 │   └── informe-multifuente/
@@ -70,29 +72,31 @@ integridad-composicional/
     └── metrics_integrado.json
 ```
 
-## Instalación
+**Note:** the skill contents are written in Spanish. Agents read them without issue; ask your agent to reply in English if you prefer.
+
+## Installation
 
 ### Claude Code
 
-Skills personales (todas tus sesiones): `~/.claude/skills/`
-Skills de proyecto (solo ese repo): `.claude/skills/`
+Personal skills (all your sessions): `~/.claude/skills/`
+Project skills (that repo only): `.claude/skills/`
 
-**Opción 1 — pídeselo al agente.** Pega esto en Claude Code:
+**Option 1 — ask the agent.** Paste this into Claude Code:
 
 ```text
-Instala la skill "integridad-composicional" desde
+Install the "integridad-composicional" skill from
 https://github.com/AnonymoDGH/integridad-composicional
 
-Pasos:
-1. Crea ~/.claude/skills si no existe.
-2. Clona el repo en ~/.claude/skills/integridad-composicional.
-3. Verifica que existe SKILL.md y que su frontmatter dice:
+Steps:
+1. Create ~/.claude/skills if it does not exist.
+2. Clone the repo into ~/.claude/skills/integridad-composicional.
+3. Verify SKILL.md exists and its frontmatter says:
    name: integridad-composicional
-4. No edites SKILL.md ni references/.
-5. Confírmame la ruta y cómo invocarla.
+4. Do not edit SKILL.md or references/.
+5. Confirm the path and how to invoke it.
 ```
 
-**Opción 2 — a mano.**
+**Option 2 — by hand.**
 
 PowerShell:
 
@@ -108,48 +112,48 @@ mkdir -p ~/.claude/skills
 git clone https://github.com/AnonymoDGH/integridad-composicional ~/.claude/skills/integridad-composicional
 ```
 
-Claude Code la descubre al iniciar sesión y la carga sola cuando la tarea encaja con su descripción. Para forzarla: «usa la skill integridad-composicional».
+Claude Code discovers it when a session starts and loads it automatically when the task matches its description. To force it: "use the integridad-composicional skill".
 
 ### OpenCode
 
-Global: `~/.config/opencode/skills/` · Proyecto: `.opencode/skills/`
+Global: `~/.config/opencode/skills/` · Project: `.opencode/skills/`
 
 ```powershell
 New-Item -ItemType Directory -Force "$HOME\.config\opencode\skills" | Out-Null
 git clone https://github.com/AnonymoDGH/integridad-composicional "$HOME\.config\opencode\skills\integridad-composicional"
 ```
 
-O pídeselo al agente: «Clona https://github.com/AnonymoDGH/integridad-composicional en ~/.config/opencode/skills/integridad-composicional y verifica que SKILL.md tenga name: integridad-composicional».
+Or ask the agent: "Clone https://github.com/AnonymoDGH/integridad-composicional into ~/.config/opencode/skills/integridad-composicional and verify that SKILL.md has name: integridad-composicional".
 
-### Otros agentes
+### Other agents
 
-- **Con soporte de Agent Skills** (leen `SKILL.md`): copia la carpeta en su directorio de skills.
-- **Sin soporte**: añade una línea a `AGENTS.md` o `CLAUDE.md`:
+- **With Agent Skills support** (they read `SKILL.md`): copy the folder into their skills directory.
+- **Without support**: add one line to `AGENTS.md` or `CLAUDE.md`:
 
 ```md
-- Skill `integridad-composicional`: lee `~/.config/opencode/skills/integridad-composicional/SKILL.md`
-  antes de entregar cualquier resultado compuesto por partes (código, informes, UI, datos, 3D).
+- Skill `integridad-composicional`: read `~/.config/opencode/skills/integridad-composicional/SKILL.md`
+  before delivering any result composed of parts (code, reports, UI, data, 3D).
 ```
 
-## Actualizar
+## Updating
 
 ```powershell
 git -C "$HOME\.claude\skills\integridad-composicional" pull
 ```
 
-## Cuándo se activa
+## When it activates
 
-- **Código**: función que pasa a método o clase, módulo dentro de un repo, refactor, tests de una pieza integrada.
-- **Investigación**: informes multifuente, síntesis de subagentes.
-- **Documentos, UI y datos**: secciones, componentes, pipelines.
-- **3D**: piezas detalladas dentro de una escena.
+- **Code**: a function moved into a method or class, a module inside a repo, a refactor, tests for an integrated part.
+- **Research**: multi-source reports, subagent synthesis.
+- **Documents, UI and data**: sections, components, pipelines.
+- **3D**: detailed parts inside a scene.
 
-También a mano: «aplica integridad-composicional a esto».
+You can also invoke it by hand: "apply integridad-composicional to this".
 
-## Honestidad
+## Honesty
 
-La skill no elimina la PDI: la vuelve **medible y corregible**. No hay una métrica universal ni una receta que resuelva todos los casos; lo que hay es un contrato, una medición A/B y una regla: **se arregla la integración, no se recorta la pieza**.
+The skill does not eliminate PDI: it makes it **measurable and fixable**. There is no universal metric and no recipe that solves every case; what you get is a contract, an A/B measurement, and one rule: **fix the integration, do not shrink the part**.
 
-## Licencia
+## License
 
-MIT — ver [LICENSE](LICENSE).
+MIT — see [LICENSE](LICENSE).
